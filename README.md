@@ -3,6 +3,21 @@
 
 Noro AI is an early-stage open-source project designed to make Norwegian language learning more accessible through AI-powered educational tools.
 
+## Live Demo
+
+[Launch Noro AI](https://folded35.github.io/noro-ai/)
+
+Explore interactive Norwegian flashcards featuring:
+
+- Norwegian-Ukrainian translations
+- Original Noro illustrations
+- Norwegian pronunciation audio
+- Interactive double-sided flashcards
+- Verb conjugations and practical examples
+- Learning progress tracking
+
+No installation or API keys required.
+
 ## Mission
 
 To help immigrants, international workers, and independent learners study Norwegian through interactive vocabulary cards and practical examples.
