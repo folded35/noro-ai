@@ -58,6 +58,39 @@ Source code and documentation are being prepared for public release.
 - [ ] Introduce automated testing
 - [ ] Support additional languages
 
+## Installation and Usage
+
+### Requirements
+
+- An n8n instance (Cloud or self-hosted)
+- Google Gemini API credentials
+- Microsoft Azure Speech credentials
+- A modern web browser
+
+### Setup
+
+1. Download noro-workflow.json from this repository.
+2. Open n8n and import the JSON workflow.
+3. Configure your Google Gemini credentials.
+4. Configure your Azure Speech credentials.
+5. Adjust the vocabulary topic and learning level.
+6. Execute the workflow.
+7. Download the generated interactive HTML file.
+8. Open the HTML file in your browser.
+
+### Current Limitations
+
+- The workflow is optimized for five vocabulary items.
+- AI-generated translations require human verification.
+- Audio may require regeneration after language corrections.
+- The project is currently in alpha development.
+- Full testing of the public workflow is pending.
+
+## Privacy and Security
+
+API credentials must be configured locally in n8n.
+Never publish API keys or access tokens.
+
 ## Contributing
 
 Community contributions, feedback, and suggestions are welcome as the project develops.
