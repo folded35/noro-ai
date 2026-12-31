@@ -1,5 +1,5 @@
 {
-  "name": "Noro AI - Flashcard Generator",
+  "name": "NORO v5.0 - Production Engine",
   "nodes": [
     {
       "parameters": {},
@@ -9,7 +9,7 @@
         0,
         0
       ],
-      "id": "54e5c0a7-5ece-4bf5-9279-59435763d1c9",
+      "id": "71c49704-e485-469f-b3bc-a112b5151712",
       "name": "When clicking ‘Execute workflow’"
     },
     {
@@ -80,7 +80,7 @@
         224,
         0
       ],
-      "id": "3da0f7b0-8afd-46d4-9794-c48543338d44",
+      "id": "98427a05-35e5-4a59-b909-74d6da2a7992",
       "name": "Edit Fields"
     },
     {
@@ -95,7 +95,7 @@
         672,
         0
       ],
-      "id": "2a588aaf-f81c-464d-9e80-159411e9dbca",
+      "id": "eaf561ec-883d-4042-8fb1-509dc1bc419a",
       "name": "Basic LLM Chain"
     },
     {
@@ -108,7 +108,7 @@
         608,
         208
       ],
-      "id": "01ce5e32-3326-499b-8782-acca091b937a",
+      "id": "7461a6de-9214-408b-abbd-dc8ccacdd0f7",
       "name": "Google Gemini Chat Model"
     },
     {
@@ -121,7 +121,7 @@
         1024,
         0
       ],
-      "id": "6794b4f3-0dad-4a9e-8608-973d41eef535",
+      "id": "5b34466f-bc6a-45a7-af1a-7b68dfc68677",
       "name": "Code in JavaScript"
     },
     {
@@ -131,10 +131,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1248,
+        2048,
         0
       ],
-      "id": "071003f5-0f8b-46be-be2f-adc22cb65511",
+      "id": "c71d21ea-9c26-432d-904f-d4cae2d28540",
       "name": "Code in JavaScript1"
     },
     {
@@ -149,10 +149,10 @@
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.2,
       "position": [
-        1440,
+        2240,
         -96
       ],
-      "id": "e67c4bc1-1a54-40c3-95c7-141ed95cf5de",
+      "id": "65201475-2e73-4907-8428-f1c1867094dd",
       "name": "Convert to File"
     },
     {
@@ -177,7 +177,7 @@
         "sendBody": true,
         "contentType": "raw",
         "rawContentType": "application/ssml+xml",
-        "body": "=<speak version=\"1.0\"\n xmlns=\"http://www.w3.org/2001/10/synthesis\"\n xml:lang=\"nb-NO\">\n  <voice name=\"{{ $json.voice }}\">\n    <prosody rate=\"{{ $json.rate }}\" pitch=\"{{ $json.pitch }}\">\n      {{ $json.text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}\n    </prosody>\n  </voice>\n</speak>",
+        "body": "=<speak version=\"1.0\"\n xmlns=\"http://www.w3.org/2001/10/synthesis\"\n xml:lang=\"nb-NO\">\n  <voice name=\"{{ $json.voice }}\">\n    <prosody rate=\"{{ $json.rate }}\" pitch=\"{{ $json.pitch }}\">\n      {{ $json.text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}\n    </prosody>\n    {{ $json.pause_ms > 0 ? '<break time=\"' + $json.pause_ms + 'ms\"/>' : '' }}\n  </voice>\n</speak>",
         "options": {
           "batching": {
             "batch": {
@@ -195,36 +195,36 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        976,
-        256
+        960,
+        448
       ],
-      "id": "46402805-96cf-4b55-8daa-c076e1104ddd",
+      "id": "af218a07-3da2-4dbf-892a-e160dd43b116",
       "name": "HTTP Request"
     },
     {
       "parameters": {
-        "jsCode": "const words = $input.all();\n\nconst fields = [\n  \"infinitive\",\n  \"present\",\n  \"past\",\n  \"future\",\n  \"perfect\",\n  \"example\",\n  \"past_example\",\n  \"future_example\",\n  \"perfect_example\"\n];\n\nconst result = [];\n\nfor (const item of words) {\n  const word = item.json;\n\n  for (const field of fields) {\n    if (!word[field]) continue;\n\n    result.push({\n      json: {\n        word: word.word,\n        audio_type: field,\n        text: word[field],\n        voice: \"nb-NO-FinnNeural\",\n        rate: \"-15%\",\n        pitch: \"+20%\",\n        filename: `${word.word}_${field}.mp3`\n      }\n    });\n  }\n}\n\nreturn result;\n"
+        "jsCode": "const words = $input.all();\n\nconst fields = [\n  \"infinitive\",\n  \"present\",\n  \"past\",\n  \"future\",\n  \"perfect\",\n  \"example\",\n  \"past_example\",\n  \"future_example\",\n  \"perfect_example\"\n];\n\nconst defaultVoice = {\n  voice: \"nb-NO-FinnNeural\",\n  rate: \"-15%\",\n  pitch: \"+20%\",\n  pause_ms: 0\n};\n\nconst pronunciationOverrides = {\n  \"gå\": {\n    infinitive: {\n      text: \"å gå.\",\n      pitch: \"+0%\",\n      pause_ms: 300\n    }\n  }\n};\n\nconst result = [];\n\nfor (const item of words) {\n  const word = item.json;\n\n  for (const field of fields) {\n\n    if (!word[field]) {\n      throw new Error(\n        `Missing field: ${word.word} / ${field}`\n      );\n    }\n\n    const override =\n      pronunciationOverrides[word.word]?.[field] || {};\n\n    const settings = {\n      ...defaultVoice,\n      ...override\n    };\n\n    result.push({\n      json: {\n        word: word.word,\n        audio_type: field,\n        text: settings.text || word[field],\n        voice: settings.voice,\n        rate: settings.rate,\n        pitch: settings.pitch,\n        pause_ms: settings.pause_ms,\n        filename: `${word.word}_${field}.mp3`\n      }\n    });\n  }\n}\n\nreturn result;"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        800,
-        256
+        784,
+        448
       ],
-      "id": "c29601cb-728b-4d20-aedf-5baf00f923a6",
+      "id": "d51715f3-30c4-4617-989c-c47a0ef315f6",
       "name": "Prepare Noro Audio"
     },
     {
       "parameters": {
-        "jsCode": "const items = $input.all();\nconst prepared = $(\"Prepare Noro Audio\").all();\n\nif (items.length !== prepared.length) {\n  throw new Error(\"Audio count mismatch\");\n}\n\nconst audioLibrary = {};\nlet totalBytes = 0;\n\nfor (let i = 0; i < items.length; i++) {\n\n  const source = $(\"Prepare Noro Audio\")\n    .itemMatching(i).json;\n\n  const buffer = await this.helpers\n    .getBinaryDataBuffer(i, \"data\");\n\n  if (!buffer.length) {\n    throw new Error(`Empty audio: ${source.filename}`);\n  }\n\n  const base64 = buffer.toString(\"base64\");\n\n  if (!audioLibrary[source.word]) {\n    audioLibrary[source.word] = {};\n  }\n\n  audioLibrary[source.word][source.audio_type] =\n    `data:audio/mpeg;base64,${base64}`;\n\n  totalBytes += buffer.length;\n}\n\nreturn [{\n  json: {\n    product_name: \"Noro Audio Library\",\n    voice: \"nb-NO-FinnNeural\",\n    rate: \"-15%\",\n    pitch: \"+20%\",\n    total_audio: items.length,\n    total_words: Object.keys(audioLibrary).length,\n    total_size_kb: Math.round(totalBytes / 1024),\n    audio_library: audioLibrary\n  }\n}];"
+        "jsCode": "const items = $input.all();\nconst prepared = $(\"Prepare Noro Audio\").all();\n\nconst fields = [\n  \"infinitive\",\n  \"present\",\n  \"past\",\n  \"future\",\n  \"perfect\",\n  \"example\",\n  \"past_example\",\n  \"future_example\",\n  \"perfect_example\"\n];\n\nif (items.length !== prepared.length) {\n  throw new Error(\"Audio count mismatch\");\n}\n\nconst audioLibrary = {};\nconst audioMetadata = {};\nconst pronunciationOverrides = {};\n\nlet totalBytes = 0;\nlet correctedAudio = 0;\n\nfor (let i = 0; i < items.length; i++) {\n\n  const source = $(\"Prepare Noro Audio\")\n    .itemMatching(i).json;\n\n  const word = source.word;\n  const field = source.audio_type;\n\n  const buffer = await this.helpers\n    .getBinaryDataBuffer(i, \"data\");\n\n  if (!buffer.length) {\n    throw new Error(\n      `Empty audio: ${source.filename}`\n    );\n  }\n\n  if (!audioLibrary[word]) {\n    audioLibrary[word] = {};\n    audioMetadata[word] = {};\n  }\n\n  if (audioLibrary[word][field]) {\n    throw new Error(\n      `Duplicate audio: ${word} / ${field}`\n    );\n  }\n\n  audioLibrary[word][field] =\n    \"data:audio/mpeg;base64,\" +\n    buffer.toString(\"base64\");\n\n  audioMetadata[word][field] = {\n    text: source.text,\n    voice: source.voice,\n    rate: source.rate,\n    pitch: source.pitch,\n    pause_ms: source.pause_ms || 0,\n    filename: source.filename\n  };\n\n  if (\n    source.pitch !== \"+20%\" ||\n    source.rate !== \"-15%\" ||\n    source.pause_ms > 0\n  ) {\n    if (!pronunciationOverrides[word]) {\n      pronunciationOverrides[word] = {};\n    }\n\n    pronunciationOverrides[word][field] =\n      audioMetadata[word][field];\n\n    correctedAudio++;\n  }\n\n  totalBytes += buffer.length;\n}\n\nfor (const word of Object.keys(audioLibrary)) {\n  for (const field of fields) {\n    if (!audioLibrary[word][field]) {\n      throw new Error(\n        `Missing audio: ${word} / ${field}`\n      );\n    }\n  }\n}\n\nreturn [{\n  json: {\n    product_name: \"Noro Audio Library\",\n    engine_version: \"5.0\",\n    voice: \"nb-NO-FinnNeural\",\n    rate: \"-15%\",\n    pitch: \"+20%\",\n    total_audio: items.length,\n    total_words: Object.keys(audioLibrary).length,\n    corrected_audio: correctedAudio,\n    total_size_kb: Math.round(totalBytes / 1024),\n    pronunciation_overrides: pronunciationOverrides,\n    audio_metadata: audioMetadata,\n    audio_library: audioLibrary\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1168,
-        256
+        1152,
+        448
       ],
-      "id": "a4eaadf6-6b98-419b-baef-da314fa4d10e",
+      "id": "7c2e13f2-50e4-404a-b1a0-4badd81495d5",
       "name": "Build Noro Audio Library"
     },
     {
@@ -242,10 +242,10 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.3,
       "position": [
-        1440,
-        240
+        2240,
+        432
       ],
-      "id": "8ce8b22d-8843-4699-9cda-ebecaa6f2211",
+      "id": "d8d3a272-c759-4b62-bb7b-4448295985dd",
       "name": "Merge"
     },
     {
@@ -255,10 +255,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1664,
-        240
+        2464,
+        432
       ],
-      "id": "09344411-1f10-409b-837e-167fb111c4bb",
+      "id": "d0daa4e7-0144-4800-864a-cb32335ec460",
       "name": "Integrate Noro Audio"
     },
     {
@@ -273,73 +273,67 @@
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.2,
       "position": [
-        1888,
-        240
+        2688,
+        432
       ],
-      "id": "853809a0-05b2-437b-9254-04ee710801a1",
+      "id": "495d16c9-4d60-43e3-bae8-92ff4d32c773",
       "name": "Convert to File1"
     },
     {
       "parameters": {
-        "method": "POST",
-        "url": "https://norwayeast.tts.speech.microsoft.com/cognitiveservices/v1",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "X-Microsoft-OutputFormat",
-              "value": "audio-24khz-96kbitrate-mono-mp3"
-            },
-            {
-              "name": "User-Agent",
-              "value": "Noro"
-            }
-          ]
-        },
-        "sendBody": true,
-        "contentType": "raw",
-        "rawContentType": "application/ssml+xml",
-        "body": "=<speak version=\"1.0\"\n xmlns=\"http://www.w3.org/2001/10/synthesis\"\n xml:lang=\"nb-NO\">\n  <voice name=\"nb-NO-FinnNeural\">\n    <prosody rate=\"-15%\" pitch=\"+0%\">\n      å gå.\n    </prosody>\n    <break time=\"300ms\"/>\n  </voice>\n</speak>",
-        "options": {
-          "batching": {
-            "batch": {
-              "batchSize": 1,
-              "batchInterval": 4000
-            }
-          },
-          "response": {
-            "response": {
-              "responseFormat": "file"
-            }
-          }
-        }
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.5,
-      "position": [
-        1168,
-        496
-      ],
-      "id": "6fa0356d-7150-43e4-9d17-d8dc0f5d2c20",
-      "name": "Fix Noro Pronunciation"
-    },
-    {
-      "parameters": {
-        "jsCode": "const original = $(\"Build Noro Audio Library\").first().json;\n\nconst updated = JSON.parse(JSON.stringify(original));\n\nconst buffer = await this.helpers.getBinaryDataBuffer(0, \"data\");\n\nif (!buffer.length) {\n  throw new Error(\"Empty corrected audio\");\n}\n\nif (!updated.audio_library?.[\"gå\"]?.infinitive) {\n  throw new Error(\"Original audio not found\");\n}\n\nupdated.audio_library[\"gå\"].infinitive =\n  \"data:audio/mpeg;base64,\" + buffer.toString(\"base64\");\n\nupdated.corrected_audio = 1;\n\nupdated.pronunciation_overrides = {\n  \"gå\": {\n    infinitive: {\n      rate: \"-15%\",\n      pitch: \"+0%\",\n      pause_ms: 300\n    }\n  }\n};\n\nreturn [{ json: updated }];"
+        "jsCode": "const items = $input.all();\n\n// Temporary test mode\nconst TEST_MODE = true;\n\nconst expectedCount = TEST_MODE\n  ? 5\n  : Number($(\"Edit Fields\").first().json.word_count);\n\nconst requiredFields = [\n  \"word\",\n  \"translation\",\n  \"infinitive\",\n  \"present\",\n  \"past\",\n  \"future\",\n  \"perfect\",\n  \"example\",\n  \"example_translation\",\n  \"past_example\",\n  \"past_example_translation\",\n  \"future_example\",\n  \"future_example_translation\",\n  \"perfect_example\",\n  \"perfect_example_translation\",\n  \"illustration_prompt\"\n];\n\nconst errors = [];\nconst seen = new Set();\n\nif (!Number.isInteger(expectedCount) || expectedCount <= 0) {\n  throw new Error(\"Invalid word_count\");\n}\n\nif (items.length !== expectedCount) {\n  errors.push(\n    `Expected ${expectedCount} words, received ${items.length}`\n  );\n}\n\nfor (let i = 0; i < items.length; i++) {\n\n  const word = items[i].json;\n  const label = word.word || `Item ${i + 1}`;\n\n  // Required fields\n  for (const field of requiredFields) {\n    if (\n      typeof word[field] !== \"string\" ||\n      !word[field].trim()\n    ) {\n      errors.push(\n        `${label}: Missing or invalid ${field}`\n      );\n    }\n  }\n\n  // Duplicate detection\n  const key = String(word.word || \"\")\n    .normalize(\"NFC\")\n    .trim()\n    .toLowerCase()\n    .replace(/^å\\s+/, \"\");\n\n  if (seen.has(key)) {\n    errors.push(`Duplicate word: ${label}`);\n  }\n\n  seen.add(key);\n\n  // Infinitive structure\n  if (!String(word.infinitive || \"\").startsWith(\"å \")) {\n    errors.push(`${label}: Invalid infinitive`);\n  }\n\n  // Future structure\n  if (!/^(skal|vil)\\s+\\S/.test(word.future || \"\")) {\n    errors.push(`${label}: Invalid future form`);\n  }\n\n  // Perfect structure\n  if (!/^har\\s+\\S/.test(word.perfect || \"\")) {\n    errors.push(`${label}: Invalid perfect form`);\n  }\n}\n\nif (errors.length > 0) {\n  throw new Error(\n    \"NORO VALIDATION FAILED:\\n\" +\n    errors.join(\"\\n\")\n  );\n}\n\nreturn items.map((item, index) => ({\n  json: {\n    ...item.json,\n    validation_status: \"passed\",\n    validation_version: \"1.0\"\n  },\n  pairedItem: {\n    item: index\n  }\n}));\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1440,
-        496
+        1248,
+        0
       ],
-      "id": "d2cbd6e8-1388-48f1-bb4c-f4ee71192b57",
-      "name": "Update Noro Audio Library"
+      "id": "2f5b9a29-5c94-4691-85b8-73c8c5ca9914",
+      "name": "Validate Noro Vocabulary"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a professional Norwegian Bokmål language teacher, linguist and Ukrainian translator.\n\nYou are the quality control editor for NORO, an educational vocabulary product for A1-A2 learners.\n\nReview the following vocabulary card:\n\n{{ JSON.stringify($json) }}\n\nCheck:\n1. Norwegian spelling.\n2. Correct infinitive.\n3. Correct present tense.\n4. Correct past tense.\n5. Correct future tense.\n6. Correct present perfect tense.\n7. Natural Norwegian example sentences.\n8. Accurate Ukrainian translations.\n9. Suitability for A1-A2 learners.\n10. Consistency between verb forms and examples.\n\nCorrect only actual errors.\n\nPreserve the original vocabulary word.\nPreserve the original illustration_prompt.\nPreserve the character name Noro.\nDo not remove any original fields.\nDo not change valid sentences unnecessarily.\n\nReturn a JSON object containing:\n- status: \"passed\" or \"corrected\"\n- corrections: an array of explanations\n- card: the complete reviewed vocabulary card\n\nReturn valid JSON only.\nDo not use Markdown or code fences.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1472,
+        0
+      ],
+      "id": "7e2de763-7042-4eb1-ae8d-ba1ef855a716",
+      "name": "AI Language Reviewer"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1408,
+        208
+      ],
+      "id": "baa73e4e-5fb4-4f59-a91a-0c284c0d94ea",
+      "name": "Google Gemini Chat Model1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst originals = $(\"Validate Noro Vocabulary\").all();\n\nconst requiredFields = [\n  \"word\",\n  \"translation\",\n  \"infinitive\",\n  \"present\",\n  \"past\",\n  \"future\",\n  \"perfect\",\n  \"example\",\n  \"example_translation\",\n  \"past_example\",\n  \"past_example_translation\",\n  \"future_example\",\n  \"future_example_translation\",\n  \"perfect_example\",\n  \"perfect_example_translation\",\n  \"illustration_prompt\"\n];\n\nif (items.length !== originals.length) {\n  throw new Error(\"Language review count mismatch\");\n}\n\nconst result = [];\nconst seen = new Set();\n\nfor (let i = 0; i < items.length; i++) {\n\n  const original = $(\"Validate Noro Vocabulary\")\n    .itemMatching(i).json;\n\n  const raw = items[i].json.text;\n\n  if (typeof raw !== \"string\") {\n    throw new Error(\"Missing review text\");\n  }\n\n  const clean = raw.trim()\n    .replace(/^```(?:json)?\\s*/i, \"\")\n    .replace(/\\s*```$/, \"\");\n\n  let review;\n\n  try {\n    review = JSON.parse(clean);\n  } catch (error) {\n    throw new Error(\n      `Invalid review JSON: ${original.word}`\n    );\n  }\n\n  if (![\"passed\", \"corrected\"].includes(review.status)) {\n    throw new Error(\n      `Invalid review status: ${original.word}`\n    );\n  }\n\n  if (!Array.isArray(review.corrections)) {\n    throw new Error(\n      `Invalid corrections: ${original.word}`\n    );\n  }\n\n  const card = review.card;\n\n  if (!card || typeof card !== \"object\") {\n    throw new Error(\"Missing reviewed card\");\n  }\n\n  if (card.word !== original.word) {\n    throw new Error(\n      `Word changed: ${original.word}`\n    );\n  }\n\n  for (const field of requiredFields) {\n    if (\n      typeof card[field] !== \"string\" ||\n      !card[field].trim()\n    ) {\n      throw new Error(\n        `${original.word}: Invalid ${field}`\n      );\n    }\n  }\n\n  if (!card.infinitive.startsWith(\"å \")) {\n    throw new Error(\"Invalid infinitive: \" + card.word);\n  }\n\n  if (!/^(skal|vil)\\s+\\S/.test(card.future)) {\n    throw new Error(\"Invalid future: \" + card.word);\n  }\n\n  if (!/^har\\s+\\S/.test(card.perfect)) {\n    throw new Error(\"Invalid perfect: \" + card.word);\n  }\n\n  const key = card.word.normalize(\"NFC\")\n    .trim().toLowerCase().replace(/^å\\s+/, \"\");\n\n  if (seen.has(key)) {\n    throw new Error(\"Duplicate word: \" + card.word);\n  }\n\n  seen.add(key);\n\n  // Preserve the original illustration prompt\n  card.illustration_prompt = original.illustration_prompt;\n\n  const changes = [];\n\n  for (const field of requiredFields) {\n    if (card[field] !== original[field]) {\n      changes.push({\n        field,\n        before: original[field],\n        after: card[field]\n      });\n    }\n  }\n\n  result.push({\n    json: {\n      ...original,\n      ...Object.fromEntries(\n        requiredFields.map(field => [field, card[field]])\n      ),\n      validation_status: \"passed\",\n      language_review_status:\n        changes.length > 0 ? \"corrected\" : \"passed\",\n      language_review_version: \"1.0\",\n      language_corrections: review.corrections,\n      language_changes: changes,\n      correction_count: changes.length\n    },\n    pairedItem: {\n      item: i\n    }\n  });\n}\n\nreturn result;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1824,
+        0
+      ],
+      "id": "a1ff453b-30c6-4c16-978b-3fbf54dc3b50",
+      "name": "Apply Language Review"
     }
   ],
-  "pinData": {},
   "connections": {
     "When clicking ‘Execute workflow’": {
       "main": [
@@ -389,12 +383,7 @@
       "main": [
         [
           {
-            "node": "Code in JavaScript1",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Prepare Noro Audio",
+            "node": "Validate Noro Vocabulary",
             "type": "main",
             "index": 0
           }
@@ -443,9 +432,9 @@
       "main": [
         [
           {
-            "node": "Fix Noro Pronunciation",
+            "node": "Merge",
             "type": "main",
-            "index": 0
+            "index": 1
           }
         ]
       ]
@@ -472,24 +461,51 @@
         ]
       ]
     },
-    "Fix Noro Pronunciation": {
+    "Validate Noro Vocabulary": {
       "main": [
         [
           {
-            "node": "Update Noro Audio Library",
+            "node": "Prepare Noro Audio",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "AI Language Reviewer",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Update Noro Audio Library": {
+    "AI Language Reviewer": {
       "main": [
         [
           {
-            "node": "Merge",
+            "node": "Apply Language Review",
             "type": "main",
-            "index": 1
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Language Reviewer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply Language Review": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -500,5 +516,6 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
+  "pinData": {},
   "tags": []
 }
